@@ -1,5 +1,9 @@
-from location import Location
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from distance_table import DistanceTable
+
+if TYPE_CHECKING:
+    from location import Location
 
 dist_table = DistanceTable()
 

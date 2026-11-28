@@ -1,4 +1,9 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 import re
+
+if TYPE_CHECKING:
+    from package import Package
 
 class Location:
     def __init__(self, name: str, address: str):
@@ -19,7 +24,7 @@ class Location:
         else:
             self.zip_code = None
     
-    def set_package(self, package):
+    def set_package(self, package: Package):
         self.package = package
 
     def add_neighbor(self, neighbor_location: "Location", neighbor_distance: float):

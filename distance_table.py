@@ -18,16 +18,18 @@ class DistanceTable:
             self.locations.append(Location(location_name, location_address))
 
     # Get location by name
-    def get_location(self, name: str):
+    def get_location(self, name: str) -> Location | None:
         for location in self.locations:
             if location.name.lower() == name.lower():
                 return location        
         return None
 
     # Get location by address
-    def get_location_by_address(self):
-        # TODO
-        pass
+    def get_location_by_address(self, address: str) -> Location | None:
+        for location in self.locations:
+            if location.address.lower() in address.lower():
+                return location
+        return None
 
     # Helper function for parsing distance table csv data
     def load_from_csv(self, csv_file):
@@ -67,6 +69,7 @@ class DistanceTable:
 
 if __name__ == "__main__":
     dt = DistanceTable()
-    loc = dt.get_location("Western Governors University")
-    if loc is not None:
-        loc.print_neighbors()
+    dt.print_locations()
+
+        
+    

@@ -27,12 +27,13 @@ class PackageHashTable:
         )
 
         if delivery_address is not None:
-            package_location = self.distance_table.get_location(delivery_address)
+            package_location = self.distance_table.get_location_by_address(delivery_address)
         else:
             package_location = None
 
         if package_location is not None:
             package.set_location(package_location)
+            package_location.set_package(package)
         else:
             print(f"Location not found with address: {delivery_address}")
 
@@ -112,8 +113,26 @@ class PackageHashTable:
         for package in self.packages:
             print(package)
 
+    def get_packages_to_deliver(self, requested_load=16):
+        start_location = self.distance_table.get_location("Western Governors University")
+        if start_location is not None:
+            start_neighbors = start_location.neighbors
+        
+        loadlist = []
+        for neighbor in start_neighbors:
+            next_package = neighbor.location.package
+            if len(loadlist) >= requested_load:
+                break
+            
+            loadlist.append(next_package)
+            print(next_package)
+
+        return loadlist
+
+        while len(loadlist) <= requested_load:
+            next_pkg = start_location
+
+
 if __name__ == "__main__":
     pht = PackageHashTable()
-    for package in pht.packages:
-        if package is not None:
-            print(type(package.location))
+    pht.get_packages_to_deliver()
