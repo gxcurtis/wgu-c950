@@ -25,7 +25,7 @@ class Package:
         self.location: Location | None = None
 
     def __str__(self):
-        return f"Package {self.id}, {self.status} -> {self.address} : Deliver by {self.deadline}"
+        return f"{self.id:<5}{self.status.value.title():<15}{self.deadline:<15}{self.address:<45}{self.city:<25}{self.state:<10}{self.zip_code:<10}"
 
     def set_location(self, location: Location):
         self.location = location

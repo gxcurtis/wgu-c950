@@ -11,6 +11,7 @@ class PackageHashTable:
         self.distance_table = DistanceTable()
         self.clock = Clock()
         self.load_from_csv(csv_file)
+        self.package_group = []
 
     #####################
     ### Requirement A ###
@@ -114,16 +115,22 @@ class PackageHashTable:
     def check_package_ready(self, package: Package) -> bool:
         # TODO + Considerations
         # Check package status
-        # Check clock time
+        if package.status != PackageStatus.AT_HUB:
+            return False
+
         # Check package group
+        if "Must be delivered with" in package.notes()
         # Check package assigned truck
         # Priortize deadlines?
         return True
         
           
     def print_packages(self):
-        for package in self.packages:
+        print(f"{'ID':<5}{'Status':<15}{'Deadline':<15}{'Address':<45}{'City':<25}{'State':<10}{'Zip Code':<10}")
+        print(''.ljust(125, '-'))
+        for package in self.packages[1:]:
             print(package)
+        print(self.packages[0])
 
     def get_packages_to_load(self, requested_load=16):
         start_location = self.distance_table.get_location("Western Governors University")
@@ -144,8 +151,5 @@ class PackageHashTable:
 
 if __name__ == "__main__":
     pht = PackageHashTable()
-    for package in pht.packages:
-        if package is not None:
-            if package.notes:
-                print(package.notes)
+    pht.print_packages()
     # pht.get_packages_to_load()

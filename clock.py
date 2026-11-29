@@ -14,10 +14,13 @@ class Clock:
     def parse_time(self, time_string: str) -> datetime | None:
         time_match = re.search(r'\b(1[0-2]|0?[1-9]):([0-5][0-9])\s*([AP]M)\b', time_string, re.IGNORECASE)
         if time_match is not None:
-            hour = time_match.group(1)
-            minute = time_match.group(2)
+            hour = int(time_match.group(1))
+            minute = int(time_match.group(2))
             meridiem = time_match.group(3).upper()
-            return datetime.strptime(f"{hour}:{minute} {meridiem}", "%I:%M %p")
+            if meridiem == "PM":
+                hour += 12
+            
+            return datetime.now().replace(hour=hour, minute=minute)
 
     def print_time(self):
         print(self.time.strftime("%I:%M %p"))
