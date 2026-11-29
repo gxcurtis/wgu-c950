@@ -1,11 +1,15 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from distance_table import DistanceTable
+from enum import Enum
+
+class PackageStatus(Enum):
+    AT_HUB = "at the hub"
+    EN_ROUTE = "en route"
+    DELAYED = "delayed"
+    DELIVERED = "delivered"
 
 if TYPE_CHECKING:
     from location import Location
-
-dist_table = DistanceTable()
 
 class Package:
     def __init__(self, package_id, **package_data):
@@ -17,7 +21,7 @@ class Package:
         self.zip_code = package_data.get("delivery_zip_code")
         self.deadline = package_data.get("delivery_deadline")
         self.notes = package_data.get("delivery_notes")
-        self.status = package_data.get("delivery_status")
+        self.status: PackageStatus | None = package_data.get("delivery_status")
         self.location: Location | None = None
 
     def __str__(self):

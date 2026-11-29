@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
-from package import Package
+from clock import Clock
+from package import Package, PackageStatus
 from distance_table import DistanceTable
 
 ### Hash Table data structure with tasks A & B ###
@@ -8,6 +9,7 @@ class PackageHashTable:
     def __init__(self, size=40, csv_file="wgups_package_file.csv"):
         self.packages: list[Package | None] = [None] * size
         self.distance_table = DistanceTable()
+        self.clock = Clock()
         self.load_from_csv(csv_file)
 
     #####################
@@ -89,9 +91,9 @@ class PackageHashTable:
                 delivery_notes = row[notes_index]
 
                 if "Delayed" in delivery_notes:
-                    delivery_status = "delayed"
+                    delivery_status = PackageStatus.DELAYED
                 else:
-                    delivery_status = "at the hub"
+                    delivery_status = PackageStatus.AT_HUB
 
                 # Add package using index from header row
                 self.add_package(
@@ -109,11 +111,21 @@ class PackageHashTable:
                 if "Must be delivered with" in delivery_notes:
                     package_group.append(self.get_package(package_id))
 
+    def check_package_ready(self, package: Package) -> bool:
+        # TODO + Considerations
+        # Check package status
+        # Check clock time
+        # Check package group
+        # Check package assigned truck
+        # Priortize deadlines?
+        return True
+        
+          
     def print_packages(self):
         for package in self.packages:
             print(package)
 
-    def get_packages_to_deliver(self, requested_load=16):
+    def get_packages_to_load(self, requested_load=16):
         start_location = self.distance_table.get_location("Western Governors University")
         if start_location is not None:
             start_neighbors = start_location.neighbors
@@ -129,10 +141,11 @@ class PackageHashTable:
 
         return loadlist
 
-        while len(loadlist) <= requested_load:
-            next_pkg = start_location
-
 
 if __name__ == "__main__":
     pht = PackageHashTable()
-    pht.get_packages_to_deliver()
+    for package in pht.packages:
+        if package is not None:
+            if package.notes:
+                print(package.notes)
+    # pht.get_packages_to_load()
