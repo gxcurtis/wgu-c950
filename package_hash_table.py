@@ -10,8 +10,8 @@ class PackageHashTable:
         self.packages: list[Package | None] = [None] * size
         self.distance_table = DistanceTable()
         self.clock = Clock()
+        self.package_group: list[Package] = []
         self.load_from_csv(csv_file)
-        self.package_group = []
 
     #####################
     ### Requirement A ###
@@ -66,9 +66,6 @@ class PackageHashTable:
         with open(csv_file, "r", encoding="utf-8") as file:
             rows = list(csv.reader(file))
 
-        # Track packages that must be delivered together
-        package_group = []
-
         start_loading = False
         for row in rows:
             if "Package" in row[0] and "ID" in row[0]:
@@ -110,17 +107,23 @@ class PackageHashTable:
                 )
 
                 if "Must be delivered with" in delivery_notes:
-                    package_group.append(self.get_package(package_id))
+                    self.package_group.append(self.get_package(package_id))
 
-    def check_package_ready(self, package: Package) -> bool:
+    def check_package_ready(self, package: Package, truck_id=1, check_group: bool = True) -> bool:
         # TODO + Considerations
         # Check package status
         if package.status != PackageStatus.AT_HUB:
             return False
 
-        # Check package group
-        if "Must be delivered with" in package.notes()
-        # Check package assigned truck
+        if package.notes is not None:
+            # Check package group
+            if check_group and "Must be delivered with" in package.notes:
+                for grouped_package in self.package_group:
+                    if not self.check_package_ready(grouped_package, check_group=False):
+                        return False
+
+            # Check package assigned truck
+            #if 
         # Priortize deadlines?
         return True
         
