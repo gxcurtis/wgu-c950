@@ -15,6 +15,9 @@ class Truck:
         self.clock = Clock()
 
     def load_package(self, package: Package):
+        if package in self.packages:
+            raise ValueError("Package already loaded")
+        
         if len(self.packages) >= self.capacity:
             raise ValueError("Truck is at capacity")
 
