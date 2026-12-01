@@ -33,3 +33,18 @@ class Package:
 
     def set_location(self, location: Location):
         self.location = location
+
+    def get_status_at(self, query_time: datetime) -> PackageStatus:
+        if (
+            self.delivery_time is not None
+            and query_time >= self.delivery_time
+        ):
+            return PackageStatus.DELIVERED
+
+        if (
+            self.departure_time is not None
+            and query_time >= self.departure_time
+        ):
+            return PackageStatus.EN_ROUTE
+
+        return PackageStatus.AT_HUB
