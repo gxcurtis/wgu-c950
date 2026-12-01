@@ -25,7 +25,7 @@ class Package:
         self.location: Location | None = None
 
     def __str__(self):
-        return f"{self.id:<5}{self.status.value.title():<15}{self.deadline:<15}{self.address:<45}{self.city:<25}{self.state:<10}{self.zip_code:<10}"
+        return f"{self.id:<5}{self.status.value.title():<15}{self.deadline:<15}{self.address + ', ' + self.city + ', ' + self.state + ' ' + self.zip_code:<70}{self.notes:<45}" # pyright: ignore[reportOptionalMemberAccess, reportOptionalOperand]
 
     def set_location(self, location: Location):
         self.location = location

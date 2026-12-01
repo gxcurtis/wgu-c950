@@ -107,9 +107,11 @@ class PackageHashTable:
                 )
 
                 if "Must be delivered with" in delivery_notes:
-                    self.package_group.append(self.get_package(package_id))
+                    package = self.get_package(package_id)
+                    if package is not None:
+                        self.package_group.append(package)
 
-    def check_package_ready(self, package: Package, truck_id=1, check_group: bool = True) -> bool:
+    def check_package_ready(self, package: Package, package_loadlist: list, truck_id=1, check_group: bool = True) -> bool:
         # TODO + Considerations
         # Check package status
         if package.status != PackageStatus.AT_HUB:
@@ -118,22 +120,26 @@ class PackageHashTable:
         if package.notes is not None:
             # Check package group
             if check_group and "Must be delivered with" in package.notes:
+                if len(self.package_group) + len(package_loadlist) > 16:
+                    return False
                 for grouped_package in self.package_group:
-                    if not self.check_package_ready(grouped_package, check_group=False):
+                    if not self.check_package_ready(grouped_package, package_loadlist, check_group=False):
                         return False
 
             # Check package assigned truck
-            #if 
+            if f"Can only be on truck" in package.notes and str(truck_id) not in package.notes:
+                return False
+
         # Priortize deadlines?
         return True
         
           
     def print_packages(self):
-        print(f"{'ID':<5}{'Status':<15}{'Deadline':<15}{'Address':<45}{'City':<25}{'State':<10}{'Zip Code':<10}")
-        print(''.ljust(125, '-'))
+        print(f"{'ID':<5}{'Status':<15}{'Deadline':<15}{'Address':<70}{'Notes':<35}")
+        print(''.ljust(115, '-'))
         for package in self.packages[1:]:
             print(package)
-        print(self.packages[0])
+        print(self.packages[0], end='\n\n')
 
     def get_packages_to_load(self, requested_load=16):
         start_location = self.distance_table.get_location("Western Governors University")
@@ -145,14 +151,14 @@ class PackageHashTable:
             next_package = neighbor.location.package
             if len(loadlist) >= requested_load:
                 break
-            
-            loadlist.append(next_package)
-            print(next_package)
+            if self.check_package_ready(next_package, loadlist):
+                loadlist.append(next_package)
+                print(next_package)
 
         return loadlist
 
 
 if __name__ == "__main__":
     pht = PackageHashTable()
-    pht.print_packages()
-    # pht.get_packages_to_load()
+    #pht.print_packages()
+    packages_to_load = pht.get_packages_to_load()
