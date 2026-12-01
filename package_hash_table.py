@@ -1,8 +1,10 @@
 import re
 import csv
 from pathlib import Path
+from collections.abc import Iterator
 from package import Package, PackageStatus
 from distance_table import DistanceTable
+
 
 ### Hash Table data structure with tasks A & B ###
 class PackageHashTable:
@@ -11,6 +13,14 @@ class PackageHashTable:
         self.distance_table = distance_table
         self.grouped_package_ids: set[int] = set()
         self.load_from_csv(csv_file)
+
+    def __iter__(self) -> Iterator[Package]:
+        for package in self.packages[1:]:
+            if package is not None:
+                yield package
+
+        if self.packages[0] is not None:
+            yield self.packages[0]
 
     #####################
     ### Requirement A ###
@@ -27,6 +37,9 @@ class PackageHashTable:
         delivery_status=None,
         delivery_notes=None
     ) -> Package:
+        
+        if not 1 <= package_id <= len(self.packages):
+            raise ValueError(f"Invalid package ID: {package_id}")
         
         package = Package(
             package_id,
@@ -50,8 +63,6 @@ class PackageHashTable:
             package_location.packages.append(package)
         else:
             print(f"Location not found with address: {delivery_address}")
-
-
 
         # Hash Package ID with modulo operator and store at index
         index = package.id % len(self.packages)
@@ -126,7 +137,7 @@ class PackageHashTable:
     def print_packages(self):
         print(f"{'ID':<5}{'Status':<15}{'Deadline':<15}{'Address':<70}{'Notes':<35}")
         print(''.ljust(115, '-'))
-        for package in self.packages[1:]:
+        for package in self:
             print(package)
         print(self.packages[0], end='\n\n')
 
