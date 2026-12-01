@@ -9,6 +9,7 @@ class PackageStatus(Enum):
     DELIVERED = "delivered"
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from location import Location
 
 class Package:
@@ -23,6 +24,9 @@ class Package:
         self.notes = package_data.get("delivery_notes")
         self.status: PackageStatus | None = package_data.get("delivery_status")
         self.location: Location | None = None
+        self.departure_time: datetime | None = None
+        self.delivery_time: datetime | None = None
+        self.truck_id: int | None = None
 
     def __str__(self):
         return f"{self.id:<5}{self.status.value.title():<15}{self.deadline:<15}{self.address + ', ' + self.city + ', ' + self.state + ' ' + self.zip_code:<70}{self.notes:<45}" # pyright: ignore[reportOptionalMemberAccess, reportOptionalOperand]
