@@ -13,9 +13,23 @@ class DistanceTable:
     def set_locations(self, locations_list: list):
         for location in locations_list:
             location_data = location.split("\n")
+
             location_name = location_data[0].strip()
-            location_address = location_data[1].strip().strip(",")
-            self.locations.append(Location(location_name, location_address))
+
+            location_address = (
+                location_data[1].strip().strip(",")
+            )
+
+            # Normalize abbreviated addresses in the
+            # supplied distance table.
+            location_address = location_address.replace(
+                "Central Sta ",
+                "Central Station "
+            )
+
+            self.locations.append(
+                Location(location_name, location_address)
+            )
 
     # Get location by name
     def get_location(self, name: str) -> Location | None:

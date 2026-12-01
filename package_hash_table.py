@@ -35,26 +35,35 @@ class PackageHashTable:
         delivery_zip_code=None,
         delivery_deadline=None,
         delivery_status=None,
-        delivery_notes=None
+        delivery_notes=None,
+        delivery_time=None
     ) -> Package:
-        
+
         if not 1 <= package_id <= len(self.packages):
-            raise ValueError(f"Invalid package ID: {package_id}")
-        
+            raise ValueError(
+                f"Invalid package ID: {package_id}"
+            )
+
         package = Package(
             package_id,
-            package_weight = package_weight,
-            delivery_address = delivery_address,
-            delivery_city = delivery_city, 
-            delivery_state = delivery_state, 
-            delivery_zip_code = delivery_zip_code,
-            delivery_deadline = delivery_deadline,
-            delivery_status = delivery_status,
-            delivery_notes = delivery_notes
+            package_weight=package_weight,
+            delivery_address=delivery_address,
+            delivery_city=delivery_city,
+            delivery_state=delivery_state,
+            delivery_zip_code=delivery_zip_code,
+            delivery_deadline=delivery_deadline,
+            delivery_status=delivery_status,
+            delivery_notes=delivery_notes
         )
 
+        package.delivery_time = delivery_time
+
         if delivery_address is not None:
-            package_location = self.distance_table.get_location_by_address(delivery_address)
+            package_location = (
+                self.distance_table.get_location_by_address(
+                    delivery_address
+                )
+            )
         else:
             package_location = None
 
@@ -62,12 +71,16 @@ class PackageHashTable:
             package.set_location(package_location)
             package_location.packages.append(package)
         else:
-            print(f"Location not found with address: {delivery_address}")
+            print(
+                f"Location not found with address: "
+                f"{delivery_address}"
+            )
 
-        # Hash Package ID with modulo operator and store at index
+        # Hash the package ID and store the package.
         index = package.id % len(self.packages)
+
         self.packages[index] = package
-    
+
         return package
 
     #####################

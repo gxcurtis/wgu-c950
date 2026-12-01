@@ -11,56 +11,76 @@ from delivery_scheduler import DeliveryScheduler
 from clock import Clock
 
 
-def print_package(package: Package, query_time: datetime):
-    """Display package information at the requested time."""
+def print_package(
+    package: Package,
+    query_time: datetime
+):
+    """Display historical package information."""
 
     status = package.get_status_at(query_time)
+
     address = package.address
     zip_code = package.zip_code
     delivery_time = "-"
-    notes = ""
+    notes = package.notes or ""
 
-    # Package 9's corrected address is unavailable before 10:20 AM.
-    if package.id == 9 and query_time.hour * 60 + query_time.minute < 620:
+    clock = Clock()
+
+    # Display the original address before its correction.
+    correction_time = clock.parse_time("10:20 AM")
+
+    if (
+        package.id == 9
+        and correction_time is not None
+        and query_time < correction_time
+    ):
         address = "300 State St"
         zip_code = "84103"
 
-    # Identify packages that have not yet arrived at the hub.
-    if package.id in (6, 25, 28, 32):
-        if query_time.hour * 60 + query_time.minute < 545:
+    # Derive delayed package availability from its notes.
+    if "Delayed" in notes:
+        available_time = clock.parse_time(notes)
+
+        if (
+            available_time is not None
+            and query_time < available_time
+        ):
             notes = "Delayed - not yet at hub"
 
-    # Only display delivery time after the package was delivered.
-    if status == PackageStatus.DELIVERED:
-        delivery_time = package.delivery_time.strftime("%I:%M %p")
+    # Display delivery time only after delivery occurred.
+    if (
+        status == PackageStatus.DELIVERED
+        and package.delivery_time is not None
+    ):
+        delivery_time = package.delivery_time.strftime(
+            "%I:%M:%S %p"
+        )
 
     print(
         f"{package.id:<4}"
         f"{package.truck_id:<7}"
-        f"{address:<43}"
+        f"{address:<45}"
         f"{package.city:<20}"
         f"{zip_code:<8}"
         f"{package.weight:<8}"
         f"{package.deadline:<12}"
         f"{status.value:<15}"
-        f"{delivery_time:<12}"
+        f"{delivery_time:<15}"
         f"{notes}"
     )
 
 
 def print_header():
-    """Display package table column headings."""
-
     print(
         f"{'ID':<4}"
         f"{'Truck':<7}"
-        f"{'Address':<43}"
+        f"{'Address':<45}"
         f"{'City':<20}"
         f"{'ZIP':<8}"
         f"{'Weight':<8}"
         f"{'Deadline':<12}"
         f"{'Status':<15}"
-        f"{'Delivered':<12}"
+        f"{'Delivered':<15}"
         f"{'Notes'}"
     )
 
@@ -68,8 +88,6 @@ def print_header():
 
 
 def get_query_time() -> datetime:
-    """Prompt the user for a valid time."""
-
     clock = Clock()
 
     while True:
@@ -87,7 +105,7 @@ def menu(
     package_table: PackageHashTable,
     scheduler: DeliveryScheduler
 ):
-    """Provide an interface for querying delivery results."""
+    """Provide an interface for historical delivery queries."""
 
     while True:
         print("\nWGUPS Delivery System")
@@ -101,12 +119,16 @@ def menu(
 
         if choice == "1":
             try:
-                package_id = int(input("Enter package ID: "))
+                package_id = int(
+                    input("Enter package ID: ")
+                )
             except ValueError:
                 print("Invalid package ID.")
                 continue
 
-            package = package_table.get_package(package_id)
+            package = package_table.get_package(
+                package_id
+            )
 
             if package is None:
                 print("Package not found.")
@@ -114,22 +136,37 @@ def menu(
 
             query_time = get_query_time()
 
-            print(f"\nStatus at {query_time:%I:%M %p}")
+            print(
+                f"\nStatus at {query_time:%I:%M %p}"
+            )
+
             print_header()
             print_package(package, query_time)
 
         elif choice == "2":
             query_time = get_query_time()
 
-            print(f"\nStatus at {query_time:%I:%M %p}")
+            print(
+                f"\nStatus at {query_time:%I:%M %p}"
+            )
 
             for truck in scheduler.trucks:
                 print(f"\nTruck {truck.id}")
+
+                packages = [
+                    package
+                    for package in package_table
+                    if package.truck_id == truck.id
+                ]
+
+                if not packages:
+                    print("Unused")
+                    continue
+
                 print_header()
 
-                for package in package_table:
-                    if package.truck_id == truck.id:
-                        print_package(package, query_time)
+                for package in packages:
+                    print_package(package, query_time)
 
         elif choice == "3":
             scheduler.print_summary()
@@ -142,11 +179,13 @@ def menu(
 
 
 def main():
-    # Initialize delivery locations and package data.
+    # Load delivery locations and distances.
     distance_table = DistanceTable()
+
+    # Populate the package hash table.
     package_table = PackageHashTable(distance_table)
 
-    # Execute the delivery simulation.
+    # Initialize and execute the delivery scheduler.
     scheduler = DeliveryScheduler(
         package_table,
         distance_table
@@ -154,13 +193,12 @@ def main():
 
     scheduler.run()
 
-    # Display completed delivery results.
+    # Display final delivery results.
     scheduler.print_summary()
 
-    # Allow the user to query historical package statuses.
+    # Allow historical queries without rerunning deliveries.
     menu(package_table, scheduler)
 
 
 if __name__ == "__main__":
     main()
-
