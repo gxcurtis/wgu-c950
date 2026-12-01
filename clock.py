@@ -12,15 +12,26 @@ class Clock:
         self.time = self.time + timedelta(seconds=seconds, minutes=minutes, hours=hours)
 
     def parse_time(self, time_string: str) -> datetime | None:
-        time_match = re.search(r'\b(1[0-2]|0?[1-9]):([0-5][0-9])\s*([AP]M)\b', time_string, re.IGNORECASE)
-        if time_match is not None:
-            hour = int(time_match.group(1))
-            minute = int(time_match.group(2))
-            meridiem = time_match.group(3).upper()
-            if meridiem == "PM":
-                hour += 12
-            
-            return datetime.now().replace(hour=hour, minute=minute)
+        time_match = re.search(
+            r'\b(1[0-2]|0?[1-9]):([0-5][0-9])\s*([AP]M)\b',
+            time_string,
+            re.IGNORECASE
+        )
+
+        if time_match is None:
+            return None
+
+        parsed = datetime.strptime(
+            time_match.group(),
+            "%I:%M %p" if " " in time_match.group() else "%I:%M%p"
+        )
+
+        return self.time.replace(
+            hour=parsed.hour,
+            minute=parsed.minute,
+            second=0,
+            microsecond=0
+        )
 
     def print_time(self):
         print(self.time.strftime("%I:%M %p"))
