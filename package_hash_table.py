@@ -139,7 +139,6 @@ class PackageHashTable:
         print(''.ljust(115, '-'))
         for package in self:
             print(package)
-        print(self.packages[0], end='\n\n')
 
 if __name__ == "__main__":
     pht = PackageHashTable(DistanceTable())
