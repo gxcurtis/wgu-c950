@@ -11,7 +11,7 @@ class Location:
         self.address = address
         self.zip_code = None
         self.neighbors = []
-        self.package = None
+        self.packages = []
 
     def __str__(self):
         return f"{self.name}, {self.address} {self.zip_code}"
@@ -23,9 +23,6 @@ class Location:
             self.zip_code = match2.group()
         else:
             self.zip_code = None
-    
-    def set_package(self, package: Package):
-        self.package = package
 
     def add_neighbor(self, neighbor_location: "Location", neighbor_distance: float):
         neighbor = Neighbor(neighbor_location, neighbor_distance)

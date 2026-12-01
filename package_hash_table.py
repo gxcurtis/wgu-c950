@@ -1,22 +1,33 @@
+import re
 import csv
 from pathlib import Path
-from clock import Clock
 from package import Package, PackageStatus
 from distance_table import DistanceTable
 
 ### Hash Table data structure with tasks A & B ###
 class PackageHashTable:
-    def __init__(self, size=40, csv_file="wgups_package_file.csv"):
+    def __init__(self, distance_table: DistanceTable, size=40, csv_file="wgups_package_file.csv"):
         self.packages: list[Package | None] = [None] * size
-        self.distance_table = DistanceTable()
-        self.clock = Clock()
-        self.package_group: list[Package] = []
+        self.distance_table = distance_table
+        self.grouped_package_ids: set[int] = set()
         self.load_from_csv(csv_file)
 
     #####################
     ### Requirement A ###
     #####################
-    def add_package(self, package_id, package_weight=None, delivery_address=None, delivery_city=None, delivery_state=None, delivery_zip_code=None, delivery_deadline=None, delivery_status=None, delivery_notes=None):
+    def add_package(
+        self,
+        package_id,
+        package_weight=None,
+        delivery_address=None,
+        delivery_city=None,
+        delivery_state=None,
+        delivery_zip_code=None,
+        delivery_deadline=None,
+        delivery_status=None,
+        delivery_notes=None
+    ) -> Package:
+        
         package = Package(
             package_id,
             package_weight = package_weight,
@@ -36,7 +47,7 @@ class PackageHashTable:
 
         if package_location is not None:
             package.set_location(package_location)
-            package_location.set_package(package)
+            package_location.packages.append(package)
         else:
             print(f"Location not found with address: {delivery_address}")
 
@@ -45,6 +56,8 @@ class PackageHashTable:
         # Hash Package ID with modulo operator and store at index
         index = package.id % len(self.packages)
         self.packages[index] = package
+    
+        return package
 
     #####################
     ### Requirement B ###
@@ -94,7 +107,7 @@ class PackageHashTable:
                     delivery_status = PackageStatus.AT_HUB
 
                 # Add package using index from header row
-                self.add_package(
+                current_package = self.add_package(
                     package_id,
                     package_weight = row[weight_index],
                     delivery_address = row[address_index],
@@ -107,32 +120,8 @@ class PackageHashTable:
                 )
 
                 if "Must be delivered with" in delivery_notes:
-                    package = self.get_package(package_id)
-                    if package is not None:
-                        self.package_group.append(package)
-
-    def check_package_ready(self, package: Package, package_loadlist: list, truck_id=1, check_group: bool = True) -> bool:
-        # TODO + Considerations
-        # Check package status
-        if package.status != PackageStatus.AT_HUB:
-            return False
-
-        if package.notes is not None:
-            # Check package group
-            if check_group and "Must be delivered with" in package.notes:
-                if len(self.package_group) + len(package_loadlist) > 16:
-                    return False
-                for grouped_package in self.package_group:
-                    if not self.check_package_ready(grouped_package, package_loadlist, check_group=False):
-                        return False
-
-            # Check package assigned truck
-            if f"Can only be on truck" in package.notes and str(truck_id) not in package.notes:
-                return False
-
-        # Priortize deadlines?
-        return True
-        
+                    self.grouped_package_ids.update([int(id) for id in re.findall(r'\d+', delivery_notes)])
+                    self.grouped_package_ids.add(package_id)
           
     def print_packages(self):
         print(f"{'ID':<5}{'Status':<15}{'Deadline':<15}{'Address':<70}{'Notes':<35}")
@@ -141,24 +130,6 @@ class PackageHashTable:
             print(package)
         print(self.packages[0], end='\n\n')
 
-    def get_packages_to_load(self, requested_load=16):
-        start_location = self.distance_table.get_location("Western Governors University")
-        if start_location is not None:
-            start_neighbors = start_location.neighbors
-        
-        loadlist = []
-        for neighbor in start_neighbors:
-            next_package = neighbor.location.package
-            if len(loadlist) >= requested_load:
-                break
-            if self.check_package_ready(next_package, loadlist):
-                loadlist.append(next_package)
-                print(next_package)
-
-        return loadlist
-
-
 if __name__ == "__main__":
-    pht = PackageHashTable()
-    #pht.print_packages()
-    packages_to_load = pht.get_packages_to_load()
+    pht = PackageHashTable(DistanceTable())
+    pht.print_packages()
