@@ -3,6 +3,7 @@ from location import Location
 
 
 class RoutePlanner:
+    # Find the nearest delivery location.
     def get_next_location(self, truck: Truck) -> Location:
         destinations = {
             package.location
@@ -14,15 +15,17 @@ class RoutePlanner:
 
         for neighbor in truck.location.neighbors:
             if neighbor.location in destinations:
-                return neighbor.location # pyright: ignore[reportReturnType]
+                return neighbor.location  # pyright: ignore[reportReturnType]
 
         raise ValueError("No valid delivery destination found")
 
+    # Deliver packages at the current location.
     def deliver_at_location(self, truck: Truck):
         for package in truck.packages.copy():
             if package.location is truck.location:
                 truck.deliver_package(package)
 
+    # Execute delivery route and return to hub.
     def execute_route(self, truck: Truck):
         truck.depart()
 
