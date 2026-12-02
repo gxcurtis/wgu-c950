@@ -47,4 +47,16 @@ class Package:
         ):
             return PackageStatus.EN_ROUTE
 
+        # Check delayed package availability.
+        if self.notes and "Delayed" in self.notes:
+            from clock import Clock
+
+            available_time = Clock().parse_time(self.notes)
+
+            if (
+                available_time is not None
+                and query_time < available_time
+            ):
+                return PackageStatus.DELAYED
+
         return PackageStatus.AT_HUB
