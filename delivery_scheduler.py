@@ -32,14 +32,13 @@ class DeliveryScheduler:
 
         self.address_corrected = False
 
+    # Check package eligibility.
     def is_package_eligible(
         self,
         package: Package,
         truck: Truck,
         departure_time: datetime
     ) -> bool:
-        """Determine whether a package can be loaded."""
-
         if package.status == PackageStatus.DELIVERED:
             return False
 
@@ -79,13 +78,12 @@ class DeliveryScheduler:
 
         return True
 
+    # Find the closest distance.
     def get_proximity(
         self,
         package: Package,
         selected: list[Package]
     ) -> float:
-        """Find the closest distance to the selected load."""
-
         locations = [p.location for p in selected]
 
         if not locations:
@@ -107,18 +105,13 @@ class DeliveryScheduler:
 
         return min(distances, default=float("inf"))
 
+    # Simulate route to check deadlines.
     def is_route_feasible(
         self,
         truck: Truck,
         packages: list[Package],
         departure_time: datetime
     ) -> bool:
-        """Predict whether a proposed route meets deadlines.
-
-        Simulate nearest-neighbor routing without modifying
-        the actual trucks or packages.
-        """
-
         if len(packages) > truck.capacity:
             return False
 
@@ -170,13 +163,12 @@ class DeliveryScheduler:
 
         return True
 
+    # Select packages for delivery.
     def select_packages(
         self,
         truck: Truck,
         departure_time: datetime
     ) -> list[int]:
-        """Construct a constraint-aware delivery load."""
-
         candidates = [
             package
             for package in self.package_hash_table
@@ -287,13 +279,12 @@ class DeliveryScheduler:
 
         return [package.id for package in selected]
 
+    # Load packages onto truck.
     def load_truck(
         self,
         truck: Truck,
         package_ids: list[int]
     ):
-        """Load eligible packages onto the truck."""
-
         for package_id in package_ids:
             package = self.package_hash_table.get_package(
                 package_id
@@ -316,9 +307,8 @@ class DeliveryScheduler:
             package.status = PackageStatus.AT_HUB
             truck.load_package(package)
 
+    # Correct package 9 address.
     def correct_package_address(self):
-        """Apply the address correction provided at 10:20 AM."""
-
         package = self.package_hash_table.get_package(9)
 
         if package is None:
@@ -346,14 +336,12 @@ class DeliveryScheduler:
         location.packages.append(package)
 
         self.address_corrected = True
-
+    
     def dispatch_truck(
         self,
         truck: Truck,
         departure_time: datetime
     ):
-        """Select, load and deliver packages."""
-
         if truck.location is not self.hub:
             raise ValueError("Truck is not at the hub")
 
@@ -383,8 +371,8 @@ class DeliveryScheduler:
         self.load_truck(truck, package_ids)
         self.route_planner.execute_route(truck)
 
+    # Coordinate deliveries.
     def run(self):
-        """Coordinate deliveries using two drivers."""
 
         # Driver 1 remains assigned to Truck 1.
         self.dispatch_truck(
@@ -403,8 +391,7 @@ class DeliveryScheduler:
             departure_time
         )
 
-        # Truck 1 returns for another load after the
-        # address correction becomes available.
+        # Truck 1 returns after address correction.
         correction_time = self.truck1.clock.parse_time(
             "10:20 AM"
         )
@@ -425,8 +412,8 @@ class DeliveryScheduler:
 
         self.validate_deliveries()
 
+    # Verify delivery completion/constraints.
     def validate_deliveries(self):
-        """Verify delivery completion, deadlines and mileage."""
 
         for package in self.package_hash_table:
             if (
@@ -461,6 +448,7 @@ class DeliveryScheduler:
             for truck in self.trucks
         )
 
+    # Print trucks travel summary.
     def print_summary(self):
         for truck in self.trucks:
             if truck.mileage == 0:
