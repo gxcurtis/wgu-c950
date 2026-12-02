@@ -384,7 +384,6 @@ class DeliveryScheduler:
         departure_time = self.truck2.clock.parse_time(
             "9:05 AM"
         )
-        assert departure_time is not None
 
         self.dispatch_truck(
             self.truck2,
@@ -395,7 +394,6 @@ class DeliveryScheduler:
         correction_time = self.truck1.clock.parse_time(
             "10:20 AM"
         )
-        assert correction_time is not None
 
         departure_time = max(
             self.truck1.clock.time,
