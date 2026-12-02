@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Student ID: 011576592
 # Student Name: Gino Curtis
 
